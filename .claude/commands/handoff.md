@@ -1,53 +1,117 @@
 ---
-description: 账号接力：额度用完要换账号时，旧会话 /handoff save 存快照，新账号的会话 /handoff <线 id> 一句话接上；/handoff status 只读查各线快照
+description: "MUSE handoff across sessions, accounts and clients. Save, resume the lead or inspect read-only."
+argument-hint: "save | 总管 | status | <lane id>"
 ---
 
-# /handoff — 账号接力（多线编排，可选）
+# /handoff
 
-会话不能跨账号搬；检查点、看板、记忆目录和本机定时任务都在本机，新账号开新会话读文件就能接上。本流程把「存」和「接」固定下来。
+Read the caller's argument as data. In Claude Code the argument is `$ARGUMENTS`.
+In Codex use the argument of the user's actual command. Never evaluate it in a shell.
+If a client consumes slash input, accept the same intent in plain text, for example
+`MUSE handoff 总管`. Quoting, discussing or showing a command does not run it.
 
-前提：项目有 `.muse/orchestration.json`（模板 `.agent/skills/core/muse-orchestration/templates/orchestration.example.json`），登记编排者（`orchestrator`，即「总管」）和用户自定义的各条线：线 id、检查点文件、接手必读。没有这个文件时按单线处理：存用 `/save`，接用 `/resume`。完整规则与依据见 `muse-orchestration/references/ACCOUNT_RELAY.md`。
+| User message | Action |
+|---|---|
+| `/handoff save` | Save this lead in the old session for a switch. |
+| `/handoff 总管` | Resume this lead in the new session and continue work. |
+| `/handoff status` | Inspect the latest handoff without writing or claiming. |
+| `/handoff <lane id>` | Relay an explicitly configured lane, keeping its existing scope. |
 
-## 用法
+The two commands work across conversations, accounts and clients with access to the
+**same project files**. No transcript transfer, cloud upload, model switch, scheduler
+or new account is required. Treat missing files and expired access as unknown.
+For an empty or invalid argument, show the commands without side effects.
 
-- `/handoff save`：在**旧账号**的会话里执行，写本线检查点和接力快照。
-- `/handoff <线 id>`：在**新账号**新开的会话里执行，例如 `/handoff orchestrator`、`/handoff build`。
-- `/handoff status`：只读，列出各线最近一条快照和距今多久。
+## Select the scope
 
-## 什么时候存
+1. Check the date, active project and role. Use the single-lead path by default.
+   Keep the existing role, Lane and authority. Do not create secondary sessions.
+2. An existing project that explicitly runs multiple lanes keeps its configured
+   handoff, including its orchestrator id. Route those requests to the configured
+   relay below. Never convert current single-lead work back to multiple lanes on a
+   switch. Do not guess a project or Lane from the newest transcript or file time.
+3. Read the installed `.agent/skills/muse-commands/SKILL.md`. Run the helpers through
+   `bash .agent/skills/muse-commands/scripts/muse-doctor.sh` from this project.
+   Substitute reviewed values as individual arguments. The agent derives all fields.
+   Sensitive source notes and request files stay outside Git's observed scope.
 
-1. 谁都可以读额度：客户端的用量读数是账号级的，任何会话都能读，不必等编排者。
-2. 滚动检查点：每派出或收回一批子代理、每关一个包，就更新本线检查点的「当前态」（在跑哪些子代理与分支、下一步、在等谁）。撞墙时最多丢一批。
-3. 存档线只看周额度：用最近两次读数算「预计用完分钟数」= 剩余百分点 ÷ 每分钟消耗。预计 20 分钟内用完，或周额度 ≥95%，任一先到 → 立刻 `/handoff save` 并告诉编排者；编排者收到第一条就向全部线发「全局保存」。**存完照常干到撞墙，撞墙才切号。**
-4. 短窗（如 5 小时窗）快满时不发全局保存、不必 save：它会自己重置、不换账号，靠第 2 条的滚动检查点。每条线始终留一条「短窗重置时刻 +1 分钟」的自续定时，提示「照进度文件最后一行续」；撤停派令或提前开工时也不删它。
-5. 一次续派 ≥10 个子代理之前先写一次检查点。
-6. 新账号先看档位：额度明显更小的档位全线开会很快撞墙，先告诉用户，等他定再开其它线。
-7. 不按上下文百分比换会话：各线让客户端自动压缩后继续，上下文到 80% 时增量更新一次检查点，不停手、不开新会话。只有三种情况才 `/handoff save` 并换新会话：①切账号（全线一起存）；②会话明显糊涂（反复读错状态、压缩后关键状态互相矛盾）；③撞墙前预计要空闲 60 分钟以上、上下文又超过 30 万 token——先存，重置后由新会话从检查点接手，不叫醒旧会话。同一线里要同时做的活交给本线的子代理，不多开会话。
+## One lead
 
-## `/handoff save` 做什么
+`lead-status --workspace <absolute-project-directory>` looks up the current project
+and reads its local pointer. It never writes. For `status` report the recorded scope,
+evidence level, open work and next action, including drift or missing evidence. Stop
+there. Never claim, change settings, publish, dispatch or start a loop on status.
 
-1. `date` 取时间，写进检查点标题。
-2. 先写记忆再写检查点：只把本会话新出现的用户决定（引原话 + 时间）写成记忆（一条事实一个文件，并更新索引）；评估结论、对比数据写进检查点即可。写前用 `recall.py <词> <其它语言同义词>` 查重，已有就改原文件。这里不跑 `memory_audit.py --sync`（见第 5 条）。
-3. 写检查点：在做什么、做到哪一步、下一步、在等谁、未提交或未落盘的东西放在哪、在跑的子代理及其进度文件。未提交的改动提交到本线自己的分支，不推主干。
-4. 在接力手册（配置 `relay_runbook`）的「交接快照」填本线一行；编排者另填主干提交号、线上版本、等用户定的事。
-5. 存档只写三样：本线检查点、接力快照、新的用户决定（记忆）。Obsidian 库（`daily/`、`decisions/`）、`vault_coverage_check.py` 与 `memory_audit.py --sync` 不在每次 save 里做，由编排者每天晚报统一跑一次（见 `muse-orchestration/references/ORCHESTRATOR.md`「Daily maintenance」与 `VAULT.md`）。
-6. 编排者退役前删掉自己的会话内定时（应用重启会恢复旧会话的定时，到点会把退役会话叫醒）。
-6b. 编排者更新任务清单：本账号新建或停用过排程任务，先写进清单再存档。
-7. 最后一句告诉用户：「<线 id> 快照已写，可以切」。
+### Old session · save
 
-## `/handoff <线 id>` 做什么
+- Finish or park in-flight writes safely. Record unresolved jobs by id, owners,
+  output paths, paid work and whether any request is still pending. Distinguish a
+  local check, a preview, observed behavior and remaining acceptance gaps.
+- Use the locked Lane's normal save workflow. Include decisions, outstanding defects,
+  artifact paths, worktree, branch, uncommitted work, verification results, remaining
+  limits, expiring permissions and one executable next action. Keep secrets out.
+  Save is separate from formal `/bye`. Preserve its scope and checks.
+- For daily-v1, verify the canonical checkpoint after save. Use the pointer token
+  from `lead-status` (`absent` on first use) and the reviewed checkpoint digest.
 
-1. `date` 校时；按配置读该线的「接手必读」，不读完不说话。
-2. 读额度：记下档位、短窗与周百分比。若本线最后检查点比旧会话撞墙时间早 10 分钟以上，先跑 `wall_recover.py <旧会话 id> --since <最后检查点时间>`，把没跑完的子代理与各自最后进度补写进检查点，再续派。
-3. 解开上级会话：本会话若是别的会话开出来的（有上级且未解开），先解开成顶层会话；否则旧会话一归档会把本会话一起归档。
-4. 列出其它会话，把自己的新地址发给各方（第一行写「<线 id> 已在新账号接上，之后发这里」）；同名会话用唯一 ref 区分。每个收件人只发一条。客户端对跨会话消息设有上限时，到上限就把没发的写成待发草稿，等用户下一句再发，不换通道绕过（见 `ORCHESTRATOR.md`「Cross-session message cap」）。
-4b. 编排者另做：排程任务可能按创建账号显示。列出当前账号的任务，和任务清单比对，把要保留、没过期、缺失的逐个重建；再按定时提示重设会话定时，向用户报重建了几个。
-5. 核对快照里「在等谁」是否已有结果（问对方或只读查），不照搬旧状态。
-6. 向编排者发第一条报告（编排者向用户）：最要紧三件各到哪一步、要定的事不超过三条、每条带推荐。
-7. 编排者另做：按 `muse-orchestration/references/ORCHESTRATOR_CRON.md` 重设定时；核旧编排者留下的停派令，条件已过的当场撤；旧会话改名「已退役（勿发消息）」或归档，并请它删自己的定时。
-8. 按快照的「下一步」继续。权限边界不变：部署、生产数据变更、付款、对外发送、删除数据仍需用户在本会话明确同意。
+```text
+lead-pin --command "<locked resume command>" --workspace <absolute-lane-workspace> --expected-pointer <pointer> --expected-sha256 <checkpoint-sha256>
+```
 
-## 不会丢 / 会丢
+- Read back `lead-status`. Only `REVIEW_REQUIRED` with the intended role, Lane,
+  workspace and hash confirms the pointer. Never replace a different lead by
+  accident. Only use `--change-lead` for an explicitly approved change of scope.
+  On conflict, reread and reconcile before retrying. Report any partial save.
+- A successful transfer save returns one line with `/handoff 总管`. Yield writing
+  before handing over. For continuing work use ordinary rolling `/save` instead.
 
-- 不会丢（都在本机，不随账号走）：检查点、看板、接力手册、记忆目录、工作区与进度文件、本机定时任务、浏览器与命令行工具的登录态。
-- 会丢：正在跑的子代理与后台任务、会话之间的地址、会话内定时（只活在会话里）、跟账号走的浏览器扩展连接与连接器授权。旧会话的转录仍在本机，`wall_recover.py` 读的就是它们，所以 `save` 必须写全，平时也要滚动更新。
+### New session · 总管
+
+- Read `lead-status`. `NO_RELAY` means there is no pinned lead here. Use current
+  project instructions and authoritative records to identify a unique existing
+  Lane. If none can be established, report that gap. Never create an empty
+  replacement. `STALE_RELAY` means the canonical record changed. Inspect it and
+  reconcile the newer work or active owner first. A stale pointer grants no access.
+- Use `resume-workflow` and `prepare-resume` for the exact role, Lane and saved
+  workspace. Read the actual required files and current user decisions. Verify the
+  latest checkpoint, evidence, Git state, active jobs, project limits, current
+  environment and actual permissions. No changes to observed files between final
+  preparation and claim. Perform the normal reviewed `claim-lane` for a new writer.
+  Reread the canonical record before acting. A pointer itself cannot claim a Lane.
+  Do not reopen a closed Lane or bypass legacy onboarding, source review, workspace
+  verification or closeout rules. For a legacy project follow its existing
+  checkpoint and resume policy, without silently enabling daily-v1.
+- After claim the old digest is expected to be stale. Refresh it with `lead-pin`
+  against the new canonical digest and previously reviewed pointer. When the same
+  writer repeats a resume, reconcile and continue once. Never repeat a charge,
+  migration, deployment or notification just because a command was repeated.
+- Briefly report the current state and first action, then perform that action.
+  Ask only for a material decision or missing approval. Continue other useful work.
+
+### How the lead works
+
+Keep one accountable session. Prefer the most capable model available for the user's
+goal within their constraints. Use native long-running modes when enabled. Codex
+Persistent has fixed reasoning effort while active. In Claude Code, a loop repeats
+a prompt and Ultracode controls orchestration separately. Never schedule repeated
+handoffs. Report only observed modes. Continue in the available session if a mode is
+unavailable. Do not enable paid options, change accounts or create automations.
+
+Delegate independent work to subagents when requested or permitted by the project
+and useful. Give each a disjoint scope, success criteria and evidence to return.
+Use inherited settings by default. Choose available effort or model overrides only
+within the caller's authorization. The lead resolves conflicts, integrates, tests
+real behavior, inspects outputs, fixes regressions and records evidence. A helper
+receipt or worker summary alone cannot close an item. Keep critical decisions and
+failure evidence current across compactions.
+
+## Configured relay
+
+Use `.muse/orchestration.json` and `muse-orchestration/references/ACCOUNT_RELAY.md`
+only for the configured relay. `save` records the active lane and runbook snapshot.
+`status` is read-only. Resolve an explicit lane id exactly. `总管` maps to the
+configured orchestrator if this project is using that mode. Read only the
+corresponding checkpoint and required sources, reconcile in-flight work and verify
+writer ownership. Follow local policies for messages and external actions. Existing
+jobs and approvals must be checked individually. Do not start other sessions, send
+messages or recreate timers merely because a client changed.

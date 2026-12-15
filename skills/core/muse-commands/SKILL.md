@@ -1,6 +1,6 @@
 ---
 name: muse-commands
-description: Run MUSE /resume, /save and /bye for continuous work in Codex or Claude Code, preserving the selected role, Lane, decisions and source evidence across sessions.
+description: Run MUSE /resume, /save, /handoff and /bye in Codex or Claude Code. Keep a single lead across sessions, accounts and apps with the same role, Lane and evidence.
 ---
 
 # MUSE continuity commands
@@ -38,6 +38,14 @@ It never calls a model or executes product tasks by itself.
    '<workspace>'` and follow that workflow. A valid unchanged closeout receipt can
    be checked; changed requirements/evidence or failing gates must be addressed.
 4. Other commands use `resolve /<command> '<workspace>'` and the returned workflow.
+
+## One lead across sessions
+
+Read `.agent/workflows/handoff.md` on `/handoff save`, `/handoff 总管` or
+`/handoff status`. For one lead use the existing daily record, `lead-status` and
+`lead-pin`. A pointer locates work. Only the reviewed native claim changes its
+writer. Keep `status` read-only. Use the project's explicit lane mappings when
+multi-lane orchestration is already in use. See [lead relay](references/LEAD_RELAY.md).
 
 ## State and identity
 

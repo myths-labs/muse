@@ -1,5 +1,12 @@
 # Account relay
 
+For a single lead use `/handoff save`, then `/handoff 总管` in the same workspace.
+See the shared `.agent/workflows/handoff.md` and `muse-commands/references/LEAD_RELAY.md`.
+`/handoff status` only reads. The following sections apply to configured multi-lane
+projects only. Never infer a scheduler, account access or permission to message others.
+
+## Existing multi-lane projects
+
 `/handoff` (workflow `.agent/workflows/handoff.md`) moves a team of lanes from one AI
 account to another when usage runs out. Sessions cannot move between accounts, but
 everything they need is on the local machine: checkpoints, the board, the relay runbook,

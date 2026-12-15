@@ -1,13 +1,18 @@
 ---
 name: muse-orchestration
-description: Run several long-lived AI coding sessions ("lanes") as one team led by an orchestrator lane. Covers account relay when usage runs out (/handoff save, /handoff <lane>, /handoff status), away mode (/away and /back, aliases /托 and /回), /boot, orchestrator timers (patrol, quota sentinel, twice-daily reports), memory recall and audit tools, Stop-hook guards and optional Obsidian vault writes. Use when a project runs parallel sessions, must switch accounts at a usage wall, or leaves agents working while the user is away.
+description: Coordinate a single lead across Codex and Claude Code with /handoff save, /handoff 总管 and /handoff status. Support configured multi-lane projects, /away, /back and /boot.
 ---
 
-# MUSE multi-lane orchestration
+# MUSE orchestration
 
-Optional layer on top of `muse-commands` continuity. A single-lane project needs none of
-it: `/save`, `/resume` and `/bye` stay the same. Read only the reference for the current
-action.
+On an explicit `/handoff`, read `.agent/workflows/handoff.md`. One lead session
+owns the outcome and can delegate bounded tasks to subagents. Keep one writer.
+Save before a switch with `/handoff save`, continue with `/handoff 总管` and use
+`/handoff status` for read-only inspection. No multi-lane configuration is needed.
+Ordinary `/save`, `/resume` and `/bye` keep their own semantics.
+
+The rest of this guide describes the optional configured multi-lane mode. Do not
+instantiate lanes, timers or other sessions just to resume a single lead.
 
 ## Configuration
 
