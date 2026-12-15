@@ -10,8 +10,9 @@ import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
+PROJECT_MIGRATION = 'migrate-to-myths-labs'
 COMMANDS = ('resume', 'save', 'bye', 'sync', 'ctx', 'distill', 'settings', 'model',
-            'role', 'start', 'sprint', 'retro', 'launch', 'release', 'migrate-to-myths-labs',
+            'role', 'start', 'sprint', 'retro', 'launch', 'release', PROJECT_MIGRATION,
             'handoff', 'away', 'back')
 ALIASES = {'boot': 'resume', '托': 'away', '回': 'back'}
 STATE = ('new-handoff-id', 'write-checkpoint', 'read-checkpoint', 'verify-handoff')
@@ -52,6 +53,14 @@ def main(args):
     center, roots = config.load()
     workflows = roots[center] / '.agent/workflows'
 
+    def expected_workflows():
+        # A legacy project may provide its own migration. Missing public workflows
+        # and broken local entries must still fail validation.
+        for command in COMMANDS:
+            if command == PROJECT_MIGRATION and not os.path.lexists(workflows / (command + '.md')):
+                continue
+            yield command
+
     def resolve(command):
         name = command.lstrip('/')
         name = ALIASES.get(name, name)
@@ -65,29 +74,33 @@ def main(args):
     name = args[0]
     if name in ('resolve', 'parse'):
         tokens = shlex.split(args[1])
+        if tokens[:2] == ['MUSE', 'handoff']:
+            tokens = ['/handoff', *tokens[2:]]
         if not tokens: raise ValueError('EMPTY_COMMAND')
         route = resolve(tokens[0])
         if name == 'resolve': print(route)
         else: print('COMMAND\t'+tokens[0].lstrip('/')+'\nARGUMENTS\t'+' '.join(shlex.quote(t) for t in tokens[1:])+'\nWORKFLOW\t'+route)
         return 0
     if name == 'list':
-        for command in COMMANDS: print('/'+command+'\t'+resolve(command))
+        for command in expected_workflows(): print('/'+command+'\t'+resolve(command))
         return 0
     if name in ('doctor', 'smoke'):
-        missing = [str(workflows/(c+'.md')) for c in COMMANDS if not (workflows/(c+'.md')).is_file()]
-        missing += [str(HERE/f) for f in ['muse-session-state.py', 'muse-daily.py', 'muse-onboarding.py', 'muse-runtime.py', 'muse-sources.py', 'muse-source-hook.py', 'muse-closeout.py'] if not (HERE/f).is_file()]
+        missing = [str(workflows/(c+'.md')) for c in expected_workflows() if not (workflows/(c+'.md')).is_file()]
+        missing += [str(HERE/f) for f in ['muse-session-state.py', 'muse-relay.py', 'muse-daily.py', 'muse-onboarding.py', 'muse-runtime.py', 'muse-sources.py', 'muse-source-hook.py', 'muse-closeout.py'] if not (HERE/f).is_file()]
         print(json.dumps({'status': 'FAIL' if missing else 'PASS', 'role_home': center,
                           'missing': missing, 'scope': 'Installation files and configuration only; not user-flow QA'}))
         return 1 if missing else 0
     if name in ('parse-resume', 'checkpoint-path'):
         rest = [name, args[1], '--cwd', str(cwd)]; script = 'muse-session-state.py'
     elif name in STATE: rest = args; script = 'muse-session-state.py'
+    elif name in ('lead-status', 'lead-pin'): rest = args; script = 'muse-relay.py'
     elif name in DAILY: rest = args; script = 'muse-daily.py'
     elif name in ('save-delta', 'recover'): rest = args; script = 'muse-incremental.py'
     elif name in ('verify-closeout', 'check-closeout'): rest = args; script = 'muse-closeout.py'
     elif name == 'runtime-identity': rest = ['identity']; script = 'muse-runtime.py'
     else: raise ValueError('UNSUPPORTED_COMMAND: ' + name)
-    return subprocess.call([sys.executable, str(HERE/script), *rest])
+    flags = ['-I', '-B'] if script == 'muse-relay.py' else []
+    return subprocess.call([sys.executable, *flags, str(HERE/script), *rest])
 
 
 if __name__ == '__main__':
