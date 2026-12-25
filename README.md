@@ -61,7 +61,7 @@ MUSE is a Markdown-based governance system for AI pair programming, with a Pytho
 
 Inspired by [LCM (Lossless Context Management)](https://papers.voltropy.com/LCM) + [lossless-claw](https://github.com/Martian-Engineering/lossless-claw). MUSE adapts these ideas into Markdown workflows and a Python runtime for guarded checkpoint updates.
 
-[📖 中文文档 / Chinese Docs](./README_CN.md)
+[📖 中文文档 / Chinese Docs](./README_CN.md) · [Español](./README.es.md)
 
 ---
 
