@@ -12,6 +12,7 @@ required = ['scripts/install-continuity.py', 'docs/CONTINUITY.md', 'docs/CONTINU
             'workflows/legacy/resume.md', 'workflows/legacy/bye.md',
             'skills/core/muse-commands/SKILL.md', 'skills/core/muse-commands/continuity.json',
             'skills/core/muse-commands/scripts/muse-runtime-dependencies.py',
+            'skills/core/muse-commands/scripts/muse-relay.py',
             'skills/core/muse-commands/references/RUNTIME_DEPENDENCIES.md',
             'skills/core/muse-orchestration/SKILL.md',
             'skills/core/muse-orchestration/scripts/orchestration_config.py',
@@ -19,6 +20,9 @@ required = ['scripts/install-continuity.py', 'docs/CONTINUITY.md', 'docs/CONTINU
             'workflows/handoff.md', 'workflows/away.md', 'workflows/back.md']
 for relative in required:
     if not (ROOT/relative).is_file(): errors.append('MISSING: '+relative)
+if (not (ROOT/'workflows/handoff.md').is_file() or not (ROOT/'.claude/commands/handoff.md').is_file()
+        or (ROOT/'workflows/handoff.md').read_bytes() != (ROOT/'.claude/commands/handoff.md').read_bytes()):
+    errors.append('RELAY_WORKFLOW_DRIFT')
 files = []
 for skill in (ROOT/'skills/core/muse-commands', ROOT/'skills/core/muse-orchestration'):
     files += [p for p in skill.rglob('*') if p.is_file() and '__pycache__' not in p.parts]

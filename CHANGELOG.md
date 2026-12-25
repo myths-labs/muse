@@ -1,3 +1,17 @@
+## [3.11.0] - 2026-12-16
+
+### Added
+- One lead across sessions, accounts, Codex and Claude Code. Use `/handoff save` in the old session and `/handoff 总管` in the new one. `/handoff status` is read-only.
+- A private, project-local pointer helps locate a saved daily-v1 Lane. `lead-status` reports missing or stale records. `lead-pin` verifies the current writer, checkpoint digest and previous pointer version.
+- Installer and continuity tests cover both client orders, a provider round trip, competing or stale writes, invalid pointers and existing custom commands.
+
+### Fixed
+- Claude command descriptions with punctuation now use valid YAML strings.
+- Public installs list and check the distributed commands even when a project-specific migration workflow is absent. Projects that provide that workflow retain it.
+
+### Changed
+- The lead owns integration and acceptance. Configured multi-lane projects keep their lane ids and handoff rules. Ordinary saves, reviewed claims and formal closeout keep their existing contracts.
+
 ## [3.10.0] - 2026-11-06
 
 ### Added

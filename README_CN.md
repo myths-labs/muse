@@ -9,7 +9,7 @@
 <p align="center">
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/myths-labs/muse/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-3.10.0-blue.svg)](https://github.com/myths-labs/muse/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.11.0-blue.svg)](https://github.com/myths-labs/muse/blob/main/CHANGELOG.md)
 [![Stars](https://img.shields.io/github/stars/myths-labs/muse?style=social)](https://github.com/myths-labs/muse)
 [![Markdown + Python](https://img.shields.io/badge/Markdown-Python-green.svg)](#)
 [![Continuity Runtime](https://img.shields.io/badge/continuity-Python_3.7%2B-blue.svg)](docs/CONTINUITY.md)
@@ -30,7 +30,7 @@
 >
 > *MUSE（缪斯）继承了这一血脉，帮助保存跨对话的决定和证据；来源缺失时明确保留边界。*
 
-**3.10.0 新增：** 在自己的服务器上迭代。新增一个核心 Skill 和一条 ETHOS 原则：功能没做完，只在自己掌控的环境里改、测、再改；PR、CI、审查和发布在做完之后走一次。另有：所有自动判断（闸）的 5 条评测规矩（考试集冻结、漏拦和拦错分开报、盲标、每次判决都记下）；`recall.py` 现行记忆排前、指针文件排后、标了 `superseded_by:` 的排中间，`--why` 说明某个文件为什么排在那里；切账号后核一遍排程任务。[完整使用与升级说明](docs/CONTINUITY_CN.md)。
+**3.11.0 支持单总管接力。** 在旧会话发 `/handoff save`，完成后在新会话发 `/handoff 总管`。Codex 和 Claude Code 读同一项目的进度与证据。只想查状态时用 `/handoff status`。[接力说明](docs/CONTINUITY_CN.md)
 
 ## 第一次用？先看这里
 
@@ -212,7 +212,7 @@ graph TB
 | `/sync receive` | 对话中拉取其他角色的更新 | 无需输入 |
 | `/resume [项目] qa` | 启动 QA 验证（独立于 build） | 项目名（可选） |
 | `/resume crash` | 上下文爆掉后恢复 | 无需输入 |
-| `/handoff save` · `/handoff <线>` · `/handoff status` | 多线账号接力：换账号前存档，新账号接着做 | `.muse/orchestration.json` 里的线 id |
+| `/handoff save` · `/handoff 总管` · `/handoff status` | 保存、接续同一总管或只读查询 | 已配置的多线项目仍支持 `/handoff <线>` |
 | `/away`（`/托`）· `/back`（`/回`） | 托管：能定的自己定，要你定的攒着；回来一次过 | 无需输入 |
 
 ### 防御式自动保存（L0 防御）
@@ -404,5 +404,5 @@ MIT © [Myths Labs](https://github.com/myths-labs)
 </p>
 
 <p align="center">
-  <i>MUSE v3.10.0</i>
+  <i>MUSE v3.11.0</i>
 </p>

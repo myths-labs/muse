@@ -9,7 +9,7 @@
 <p align="center">
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/myths-labs/muse/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-3.10.0-blue.svg)](https://github.com/myths-labs/muse/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.11.0-blue.svg)](https://github.com/myths-labs/muse/blob/main/CHANGELOG.md)
 [![Stars](https://img.shields.io/github/stars/myths-labs/muse?style=social)](https://github.com/myths-labs/muse)
 [![Markdown + Python](https://img.shields.io/badge/Markdown-Python-green.svg)](#)
 [![Continuity Runtime](https://img.shields.io/badge/continuity-Python_3.7%2B-blue.svg)](docs/CONTINUITY.md)
@@ -30,7 +30,7 @@
 >
 > *MUSE inherits this lineage. It helps preserve decisions and evidence across AI conversations, with explicit boundaries when source history is incomplete.*
 
-**New in 3.10.0:** iterate on your own server. A new core skill and ETHOS principle say: while a feature is unfinished, change and test it on environments you own, and run PR, CI, review and release once, when it is done. Also new: five rules for any automated gate (frozen exam set, misses and false blocks reported apart, blind labels, every verdict logged); `recall.py` ranks current memories first, pointer files last and `superseded_by:` memories in between, with `--why` to explain a ranking; account relay now rechecks scheduled tasks after every switch. [Complete usage and upgrade guide](docs/CONTINUITY.md).
+**New in 3.11.0** · Send `/handoff save` before switching sessions. Open the same project in Codex or Claude Code and send `/handoff 总管` to continue. `/handoff status` inspects the saved work without taking ownership. [How handoff works](docs/CONTINUITY.md)
 
 ## New to MUSE? Start here
 
@@ -294,7 +294,7 @@ graph TB
 | `/sync receive` | Pull updates from other roles mid-conversation | None needed |
 | `/resume [project] qa` | Start QA verification (independent from build) | Project name (optional) |
 | `/resume crash` | Recover from context blowout | None needed |
-| `/handoff save` · `/handoff <lane>` · `/handoff status` | Multi-lane account relay: save before switching accounts, continue under the new one | Lane id from `.muse/orchestration.json` |
+| `/handoff save` · `/handoff 总管` · `/handoff status` | Save, resume the same lead or check progress | Configured projects still accept `/handoff <lane>` |
 | `/away` (`/托`) · `/back` (`/回`) | Away mode: agents decide what they may and queue the rest; on return, one list | None needed |
 
 ### Defensive Auto-Save (L0 Defense)
@@ -535,5 +535,5 @@ MIT © [Myths Labs](https://github.com/myths-labs)
 </p>
 
 <p align="center">
-  <i>MUSE v3.10.0</i>
+  <i>MUSE v3.11.0</i>
 </p>

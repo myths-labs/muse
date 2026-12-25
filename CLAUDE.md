@@ -104,20 +104,10 @@ Save meaningful current-Lane deltas at least every ten interaction rounds when c
 - 发现泄露 → 立即 `git filter-branch` 清除全部历史 + `git push --force` + 轮换所有泄露 Key
 - **违反 = 与「假功能」同级 = 最严重 bug** · 第 N+1 次 violator 触发深度 self-audit + 永久零容忍
 
-## Project-Specific Rules
+## Project-specific continuity
 
-### 🚨 跨项目战略指令搜索路径
-
-> **strategy.md 位于 DYA 项目，不在 MUSE 本地。**
-> 
-> 绝对路径: `${DYA_ROOT}/.muse/strategy.md`
-> 
-> `/resume` 执行 Step 3（拉取战略指令）时，必须搜索上方绝对路径，
-> 而不是本地相对路径 `.muse/strategy.md`（MUSE 本地不存在此文件）。
-
-
-### 跨项目指令匹配规则
-- `/resume muse build` → 搜 `→MUSE/BUILD`
-- `/resume muse growth` → 搜 `→MUSE/GROWTH`
-- `/resume muse qa` → 搜 `→MUSE/QA`
-- ❌ 不搜裸 `→BUILD`（那是 DYA 的指令）
+For `/handoff save`, `/handoff 总管` or `/handoff status`, use
+`workflows/handoff.md`. Resolve the actual role home and project from the
+installation's configuration. Never assume an author's workspace, approval
+or current account. Keep one lead unless this project explicitly configures
+multiple lanes. Ordinary `/resume`, `/save` and `/bye` retain their own checks.

@@ -1,4 +1,4 @@
-# Continuous work with MUSE 3.10.0
+# Continuous work with MUSE 3.11.0
 
 New to MUSE? Read the [beginner guide](QUICKSTART.md), then follow the setup instructions below.
 
@@ -122,6 +122,21 @@ not provide unlimited checkpoint capacity.
 The installed [checkpoint capacity guide](../skills/core/muse-commands/references/CHECKPOINT_CAPACITY.md)
 describes the exact preservation and readback steps. This documents existing
 behavior; it does not add automatic history compaction or change release 3.7.1.
+
+## Switch sessions with one lead
+
+1. In the old session, send `/handoff save`. Check that the handoff was saved and let that session yield.
+2. In the new session, open the same project files and send `/handoff 总管`. The lead reviews the current role, changes, evidence and open issues, claims the original Lane when required, then gets back to work.
+
+Use `/handoff status` for a read-only check. This works across chats, accounts and
+Codex or Claude Code. If the client reserves slash input, use plain text such as
+`MUSE handoff 总管`. Use ordinary `/save` to keep working without a transfer.
+Check native modes, permissions, running jobs and temporary approvals on arrival.
+The lead may delegate independent work, owns integration and verifies the outcome.
+
+A single lead uses the existing daily-v1 record. Normal initialization and reviewed
+adoption still apply. A local pointer helps find the record. Missing or stale
+pointers require reconciliation. See [lead relay](../skills/core/muse-commands/references/LEAD_RELAY.md).
 
 ## Several lanes, account switches and away mode
 
